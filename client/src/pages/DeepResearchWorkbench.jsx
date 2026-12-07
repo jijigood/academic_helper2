@@ -26,7 +26,6 @@ import {
 } from 'lucide-react';
 import { v2Api } from '../services/api';
 import MarkdownRenderer from '../components/MarkdownRenderer';
-import { WorkbenchOverview } from '../components/ProductGuide';
 import { downloadBlob } from '../utils/download';
 
 const STARTER_PROMPTS = [
@@ -147,13 +146,16 @@ export default function DeepResearchWorkbench({ showTutorial, openGuide, guideSt
   const [params, setParams] = useSearchParams();
   const jobId = params.get('job');
   const [lastJob, rememberJob] = useDraft('lastJob', null);
-  const [historyOpen, setHistoryOpen] = useState(() => window.innerWidth >= 1280);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const historyTouched = useRef(false);
   useEffect(() => {
     const media = window.matchMedia('(min-width: 1280px)');
-    const update = () => setHistoryOpen(media.matches);
+    const update = () => {
+      if (!historyTouched.current) setHistoryOpen(media.matches && jobs.length > 0);
+    };
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
-  }, []);
+  }, [jobs.length]);
   const [traces, setTraces] = useState([]);
   const [composerOpen, setComposerOpen] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -190,7 +192,12 @@ export default function DeepResearchWorkbench({ showTutorial, openGuide, guideSt
   const [submitting, setSubmitting] = useState(false);
   const [exporting, setExporting] = useState('');
 
-  const loadSidebarData = () => v2Api.listJobs().then(setJobs).catch(err => setError(err.message));
+  const loadSidebarData = () => v2Api.listJobs().then((list) => {
+    setJobs(list);
+    if (!historyTouched.current && list.length > 0 && window.innerWidth >= 1280) {
+      setHistoryOpen(true);
+    }
+  }).catch(err => setError(err.message));
   useEffect(() => { loadSidebarData(); }, []);
   useEffect(() => {
     if (!jobId) { setActiveJob(null); setError(''); return; }
@@ -409,7 +416,7 @@ export default function DeepResearchWorkbench({ showTutorial, openGuide, guideSt
         <div className="p-4 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
             <History className="w-4 h-4 text-blue-600" />
-            <span>调研任务历史</span><button className="action" onClick={() => setHistoryOpen(false)}>收起</button>
+            <span>调研任务历史</span><button className="action" onClick={() => { historyTouched.current = true; setHistoryOpen(false); }}>收起</button>
           </div>
           <button
             onClick={loadSidebarData}
@@ -463,14 +470,13 @@ export default function DeepResearchWorkbench({ showTutorial, openGuide, guideSt
       {/* Center Main Workbench */}
       <div className="flex-1 min-w-0 p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <button className="action" aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}>任务历史</button>
-          <button className="action" onClick={showTutorial}>{guideStatus ? '重看示例' : '查看已完成示例'}</button>
+          <button className="action" aria-expanded={historyOpen} onClick={() => { historyTouched.current = true; setHistoryOpen(!historyOpen); }}>任务历史{jobs.length > 0 ? `（${jobs.length}）` : ''}</button>
           {!jobId && lastJob?.project === selectedProjectId && <button className="action" onClick={() => openJob(lastJob.id)}>继续上次项目</button>}
           {activeJob && !isRunning && <button className="action" onClick={() => setComposerOpen(!composerOpen)}>{composerOpen ? '收起提问' : '发起新调研'}</button>}
         </div>
         <h1 className="text-2xl font-bold text-slate-900">{activeJob?.query || '你想研究什么问题？'}</h1>
-        {!activeJob && <p className="text-sm text-slate-600">围绕一个研究问题，整理相关论文、比较研究方法，并查看结论的原文依据。</p>}
-        {!jobId && <ResearchReplay />}
+        {!activeJob && <p className="text-sm text-slate-600">比较几篇论文，点开每条结论核对原文页码与实验条件。</p>}
+        {!jobId && <ResearchReplay variant="compact" />}
         {(!jobId || composerOpen) &&
         <form
           onSubmit={handleStartJob}
@@ -608,9 +614,6 @@ export default function DeepResearchWorkbench({ showTutorial, openGuide, guideSt
           </div>
           <p className="text-xs text-slate-500">{runtimeEstimate(mode)}。本次时间上限 {mode === "deep" ? "10" : "5"} 分钟。</p>
         </form>}
-        {!activeJob && !jobId && (
-          <WorkbenchOverview onStartTutorial={showTutorial} onOpenGuide={openGuide} />
-        )}
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center gap-2">

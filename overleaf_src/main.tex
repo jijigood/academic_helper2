@@ -1,0 +1,939 @@
+% !TEX program = xelatex
+% 2026 年“逸仙智创杯”智能体开发竞赛（科研赛道）作品说明文档
+% 编译：xelatex main.tex（两遍）。表格与数据图所用数据由 tools/gen_data.py 从评测归档生成。
+% 正文不含团队名称、队员姓名、学院、学号等信息（盲审要求）。
+\documentclass[11pt,a4paper,UTF8]{ctexart}
+
+\usepackage[a4paper,top=2.4cm,bottom=2.3cm,left=2.4cm,right=2.4cm,headheight=16pt]{geometry}
+\usepackage{iftex}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.88]{DejaVu Sans Mono}}{%
+  \IfFontExistsTF{Noto Sans Mono CJK SC}{\setmonofont[Scale=0.88]{Noto Sans Mono CJK SC}}{}%
+}
+
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,patterns}
+\pgfplotsset{compat=1.17}
+\pgfplotstableset{col sep=comma}
+\usepackage[hidelinks,bookmarksnumbered=true,pdftitle={研途 ResearchPilot 2.0 作品说明文档}]{hyperref}
+
+% ---------- 克制学术配色 ----------
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{slate}{HTML}{4A607A}
+\definecolor{teal}{HTML}{2A7B76}
+\definecolor{amber}{HTML}{C27D2E}
+\definecolor{tint}{HTML}{F3F6FA}
+\definecolor{tealtint}{HTML}{EDF6F5}
+\definecolor{bordergray}{HTML}{C9D3DF}
+
+% ---------- 版式 ----------
+\ctexset{
+  section    = {name={,、}, number=\chinese{section}, format=\heiti\zihao{3}\color{navy}, beforeskip=2.0ex, afterskip=1.2ex},
+  subsection = {name={,}, number=\arabic{section}.\arabic{subsection}, format=\heiti\zihao{4}\color{navy!90!black}, beforeskip=1.6ex, afterskip=0.8ex},
+  subsubsection = {name={,}, number=\arabic{section}.\arabic{subsection}.\arabic{subsubsection}, format=\heiti\zihao{-4}\color{slate!90!black}, beforeskip=1.2ex, afterskip=0.6ex},
+}
+\linespread{1.28}
+\setlength{\parskip}{0.2em}
+\emergencystretch=3em
+\setlist{itemsep=0.15em,topsep=0.28em,parsep=0pt,leftmargin=2em}
+
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\numberwithin{equation}{section}
+\renewcommand{\thefigure}{\arabic{section}-\arabic{figure}}
+\renewcommand{\thetable}{\arabic{section}-\arabic{table}}
+\renewcommand{\theequation}{\arabic{section}-\arabic{equation}}
+\captionsetup{font=small,labelsep=quad,skip=5pt,labelfont={bf,color=navy}}
+\captionsetup[subfigure]{font=footnotesize,skip=3pt}
+\renewcommand{\arraystretch}{1.22}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\shot}[2][\textwidth]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}\fcolorbox{bordergray}{white}{\includegraphics[width=\dimexpr#1-0.9pt\relax]{#2}}}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{tint},
+  rulecolor=\color{bordergray},
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate} 研途 ResearchPilot 2.0}
+\fancyhead[R]{\small\color{slate} 参赛作品说明文档（科研赛道）}
+\fancyfoot[C]{\small\color{slate} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{bordergray}\leaders\hrule height \headrulewidth\hfill}}
+
+% ---------- 图的公共样式 ----------
+\tikzset{
+  blk/.style={draw=navy!75, rounded corners=2.5pt, fill=tint, align=center, font=\small, inner sep=4pt, minimum height=9.5mm},
+  blkhi/.style={draw=teal, thick, rounded corners=2.5pt, fill=tealtint, align=center, font=\small, inner sep=4pt, minimum height=9.5mm},
+  sb/.style={draw=navy!70, rounded corners=2pt, fill=tint, align=center, font=\footnotesize, inner sep=3.5pt, text width=2.95cm, minimum height=14.5mm},
+  db/.style={cylinder, shape border rotate=90, aspect=0.22, draw=teal!85!black, fill=tealtint, align=center, font=\small,
+             minimum height=12.5mm, minimum width=28mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=2.2mm]}, draw=navy!80, line width=0.7pt},
+  lab/.style={font=\footnotesize\color{slate}, inner sep=1.5pt},
+}
+\pgfplotsset{
+  barstyle/.style={
+    ybar,
+    ymin=0,
+    ymajorgrids,
+    grid style={bordergray!65},
+    axis line style={slate!70},
+    tick style={slate!70},
+    tick label style={font=\small},
+    label style={font=\small},
+    legend style={font=\small, draw=none, fill=none, /tikz/every even column/.append style={column sep=6pt}},
+    enlarge x limits=0.1,
+    unbounded coords=discard,
+  },
+}
+
+\begin{document}
+
+% =====================================================================
+\thispagestyle{plain}
+\begin{center}
+  {\zihao{-3}\color{slate} 2026 年“逸仙智创杯”智能体开发竞赛（科研赛道）}\\[0.45em]
+  {\zihao{2}\heiti\color{navy} 作品说明文档}\\[0.55em]
+  {\zihao{-4}\heiti 作品名称：研途 ResearchPilot 2.0——可核对原文出处的科研文献调研工作台}
+\end{center}
+\vspace{0.3em}{\color{navy}\hrule height 1pt}\vspace{0.65em}
+
+\noindent\colorbox{tint}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{0.25em}
+    \noindent{\heiti\color{navy} 摘要}\quad
+    写综述、核对实验与准备组会时，常需回原文确认数字出自哪一页及实验条件；纯大模型缺少可核验引文，单轮检索易将真实论文外推至未测场景。研途 ResearchPilot 2.0 是可核对原文页码的科研工作台：以 LangGraph 八节点与单写者双库编排双栏 PDF 解析、混合检索、充分度补搜及独立模型加规则核验，前端打通跳页、复现清单、投稿自查与六页组会 PPTX。固定 16 题基准上，Run 2 引文有效率 100\%、论断支持率 92.38\%；独立裁判版 Run 4 完成与拒答均 16/16、支持率 73.91\%，成功拦截跨场景误引。
+
+    \vspace{0.4em}
+    \noindent{\heiti\color{navy} 关键词}\quad 科研智能体；检索增强生成；证据溯源；跨场景论断核验；实验复现
+    \vspace{0.25em}
+  }%
+}
+
+\vspace{0.55em}{\color{bordergray}\hrule height 0.5pt}\vspace{0.35em}
+\begingroup
+\small\linespread{1.15}\selectfont
+\setlength{\parskip}{0pt}
+\ctexset{section={beforeskip=0.7ex,afterskip=0.7ex}}
+\renewcommand{\addvspace}[1]{\vspace{0.38em}}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\endgroup
+\newpage
+
+% =====================================================================
+\section{背景与需求}
+
+\subsection{目标用户与使用场景}
+
+作品面向高校里日常处理学术文献的三类用户（表~\ref{tab:users}）。本科生在毕业设计或大学生创新训练中需在陌生方向精读十余篇英文论文，并按 GB/T 7714 规范整理参考文献；研究生处于“前沿追踪—基线复现—撰稿—周组会”的日常循环，需要反复核对数据集划分、对比基线、评价指标与原文页码；课题组持有未公开初稿与内部技术报告，既希望提升跨文档核查效率，又不愿将未发表材料上传至外部在线服务。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{目标用户与对工具的核心要求}\label{tab:users}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+    \toprule
+    用户群体 & 典型校园科研任务 & 对工具的核心要求 \\
+    \midrule
+    本科生 & 毕设或大创开题，精读英文论文，整理参考文献 & 结论能直接回看原文页码，引用格式符合国标规范 \\
+    研究生 & 追踪前沿，挑选复现基线，写 Related Work，周组会汇报 & 核对数据集、基线、指标与物理页码，证据直接进入草稿与幻灯片 \\
+    课题组 & 管理组内私有文献，内部审校未公开材料 & 支持本机或实验室内网离线运行，多账号项目数据隔离 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+典型使用场景涵盖四个环节：
+\begin{enumerate}
+  \item \textbf{开题调研}：输入方法比较或现状梳理问题（如“Self-RAG 与 CRAG 的反思触发条件和基准表现有何不同”），产出带可点击证据编号的调研报告与文献比较矩阵。
+  \item \textbf{复现前核对}：上传候选论文 PDF，按物理页提取数据集划分、对比基线、评价指标、超参与算力、代码链接与局限原句，原文未提及的项保持为空。
+  \item \textbf{写作与投稿自查}：将核实后的摘录带来源加入草稿，自动筛查无出处数值、过强因果表述与跨场景外推，按 GB/T 7714—2025、IEEE 或 BibTeX 导出引文。
+  \item \textbf{周组会筹备}：勾选本周保存的原文摘录与待查缺口，生成六页结构化提纲及演讲备注，导出可编辑 PPTX。
+\end{enumerate}
+
+目前尚无真人长期使用频率记录（见 1.3 节）。
+
+\subsection{现有方案的不足}
+
+\paragraph{传统手工流程。}
+检索、阅读、摘录、写作与汇报分散在多款软件中。草稿经过数轮改写后，面对导师追问“某指标出自哪篇论文、第几页、什么数据划分”，往往需要重新翻查多份双栏 PDF；多篇论文的超参和基线手工抄录耗时且易漏掉前提条件。
+
+\paragraph{通用大模型直接回答。}
+不接入外部检索与证据锚点时，模型输出的自由文本参考文献无法通过元数据自动核验。在本文统一自动化评测口径下，纯大模型基线 B0 因不具备结构化证据池，其可自动核验的引文有效率与论断支持率按口径固定记为 0（覆盖率占位 0.5），而非逐条人工查重得出的实测编造比例；但这恰恰说明纯对话输出难以承担“句句可回溯”的严肃科研要求。
+
+\paragraph{常规单轮检索增强（RAG）。}
+接入检索后虽能返回真实论文，但在真实科研中仍暴露出三类关键缺陷：
+\begin{itemize}
+  \item \textbf{摘要级检索缺失实验细节}：数据集划分、对比基线、超参与硬件开销通常位于正文内页，仅靠摘要检索难以核实，模型容易略过或靠猜测补齐。
+  \item \textbf{预印本 DOI 误杀与虚构题强行作答}：OpenAlex 为 arXiv 预印本附带的 DataCite DOI（前缀 \code{10.48550/arxiv.}）不被 Crossref 收录，直接校验会被误判为不存在；面对虚构协议或基准时，只要词面命中含 IEEE、Quantum 等常见词的真实论文，常规流程仍会拼凑出一篇看似流畅的报告。
+  \item \textbf{隐蔽的“真实论文跨场景误引”}：论文真实存在不等于它支持当前论断。在历史任务 \code{job_138054045936}（图~\ref{fig:scope-job}）中，针对“面向 6G 网络智能运维的自适应 RAG”，论断 C03 声称“在 6G 网络智能运维中通过 LoRA 适配实现了时延与准确率权衡”，所引证据 E02 来自一篇真实 arXiv 论文，但该文实测基准是 Kubernetes 官方文档上的 5,144 个问答对。论文真实、技术名词未编造，却把云原生文档问答实验外推到了 6G 运维，而旧版核验将其判为 \code{supported}。
+\end{itemize}
+
+\paragraph{校园隐私与硬件适配。}
+课题组未发表初稿不便上传外部商业 SaaS 平台，而依赖 Docker 与独立向量数据库集群的开源框架在学生轻薄笔记本上部署门槛偏高，亟需一套同时适配“普通笔记本轻量体验”与“实验室本地离线多卡”的单机方案。
+
+\subsection{需求情况}
+
+系统需求源自开发自测、历史任务逐条审计与多视口浏览器实测，具体收敛为四项刚性改进：
+\begin{itemize}
+  \item \textbf{引文直达原文页与层级标注}：同一界面内需同时展示原文摘录、物理页码、以及该证据属于全文定位还是仅摘要级证据。
+  \item \textbf{区分“无公开文献”与“接口异常”}：在扩展测试中，X01 题因 OpenAlex 返回 HTTP 429 未拉取到足够材料；拒答页必须把上游限流/错误与证据相关性不足分开呈现。
+  \item \textbf{适配笔记本分屏与移动端体验}：早期版本在 1024 px 笔记本分屏视口中，三栏布局把核心问题输入框挤压至约 158 px。重构折叠历史栏与按需滑出证据抽屉后，同一视口下输入框宽度实测扩至 942 px（Chromium DOM 边界测量），390 px 窄屏视口无整页横向溢出（图~\ref{fig:viewport}）。在后续界面优化中，将入口页免登录示例按钮上移至窄屏首屏，正例回放顶部增设基于 [E02] 的引导核验卡，空文献库开放“新建项目并上传第一篇 PDF”与“去找论文”入口，减少首次上手的阻塞步骤。
+  \item \textbf{对照试用协议准备}：项目已制定面向 5--8 名跨专业同学的 20 分钟双盲对照任务与 SUS 可用性量表规范，涵盖原页定位准确率、误引识别率与任务耗时。截至本次提交，真人实测样本尚待组织采集（当前记录 0 人），因此本文所有量化结论均严格基于可复现自动化基准与工程实测，不虚报主观满意度或节省工时比例。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/wb_before.png}
+    \caption{改版前（问题输入框被挤压至约 158 px）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/wb_after.png}
+    \caption{改版后（问题输入框扩至 942 px，+496\%）}
+  \end{subfigure}
+  \caption{1024 px 笔记本分屏视口下工作台布局改版前后实测对比}\label{fig:viewport}
+\end{figure}
+
+% =====================================================================
+\section{搭建原理与技术实现}
+
+\subsection{总体架构}
+
+系统采用“React 前端工作台 + Express 安全网关与导出层 + FastAPI/LangGraph 科研智能体引擎 + 双轨可插拔推理与检索层”四层解耦架构（图~\ref{fig:arch}）。前端为 React + Vite 单页应用，端侧直接集成 Citation.js（CSL 样式库）与 PptxGenJS，无需后端中转即可切换国标/IEEE/BibTeX 引文格式并生成可编辑六页 PPTX。Express 网关监听 3001 端口，负责登录会话、托管静态页、导出 Word / LaTeX ZIP / Markdown / BibTeX，并将 \code{/api/v2/*} 透传至科研服务：转发时按白名单重建请求头（仅携带授权生成的 \code{X-User-Id}、用户模型配置、Content-Type 与 Last-Event-ID，在离线与公开演示模式下禁止前端覆盖模型地址），SSE 响应零缓冲直传。科研服务监听 8001 端口，以 LangGraph 编排调研状态机，提供项目管理、PDF 解析入库、混合检索、双层核验与复现/自查接口。
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[blk, minimum width=9.6cm] (web) at (0,5.3) {\textbf{浏览器工作台}（React 18 + Vite）\\[-1pt]\footnotesize 证据抽屉 · PDF 跳页 · Citation.js 引文排版 · PptxGenJS 幻灯片};
+    \node[blk, minimum width=9.6cm] (gw) at (0,3.2) {\textbf{Express 业务网关}（Node.js，:3001）\\[-1pt]\footnotesize 会话鉴权 · 白名单请求头转发 · SSE 零缓冲透传 · 四格式文档导出};
+    \node[blkhi, minimum width=9.6cm, minimum height=13mm] (ai) at (0,0.95) {\textbf{科研智能体服务}（FastAPI + LangGraph，:8001）\\[-1pt]\footnotesize 八节点状态机 · 双栏 PDF 解析与分块 · 混合检索 · 双层核验 · 复现与自查};
+    \node[db] (db1) at (6.7,3.2) {\textbf{app.db}\\[-2pt]\footnotesize Node 独占写};
+    \node[db] (db2) at (6.7,0.95) {\textbf{research\_v2.db}\\[-2pt]\footnotesize Python WAL + FTS5};
+    \node[blk, minimum width=3.55cm, minimum height=12mm] (m1) at (-6.15,-1.7) {\textbf{主生成模型}\\[-1pt]\footnotesize :8008（TP=2 或 API）};
+    \node[blk, minimum width=3.55cm, minimum height=12mm] (m2) at (-2.05,-1.7) {\textbf{独立核验模型}\\[-1pt]\footnotesize :8010（可选独立）};
+    \node[blk, minimum width=3.55cm, minimum height=12mm] (m3) at (2.05,-1.7) {\textbf{嵌入与重排}\\[-1pt]\footnotesize :8009（hybrid 启用）};
+    \node[blk, minimum width=3.55cm, minimum height=12mm] (m4) at (6.15,-1.7) {\textbf{公开学术源}\\[-1pt]\footnotesize arXiv · OpenAlex · Crossref 核验};
+    \draw[arr,<->] (web) -- (gw) node[midway,right,lab]{HTTP / SSE};
+    \draw[arr] (gw) -- (ai) node[midway,right,lab]{X-User-Id、模型配置};
+    \draw[draw=teal!80, line width=0.7pt] (gw) -- (db1);
+    \draw[draw=teal!80, line width=0.7pt] (ai) -- (db2);
+    \draw[draw=navy!80, line width=0.7pt] (ai.south) -- (0,-0.55);
+    \draw[draw=navy!80, line width=0.7pt] (-6.15,-0.55) -- (6.15,-0.55);
+    \foreach \x in {-6.15,-2.05,2.05,6.15}{\draw[arr] (\x,-0.55) -- (\x,-1.1);}
+  \end{tikzpicture}}
+  \caption{研途 ResearchPilot 2.0 四层全栈架构与单写者双 SQLite 库隔离拓扑}\label{fig:arch}
+\end{figure}
+
+\paragraph{零 Docker 单写者双库隔离。}
+为免除容器与外部数据库运维门槛、消除跨语言并发写锁冲突，系统采用双 SQLite 物理隔离：\code{data/app.db} 仅由 Node 进程（better-sqlite3）读写，存账号、会话、模型凭证与 V1 历史；\code{data/research_v2.db} 仅由 Python 进程（aiosqlite WAL + FTS5）读写，存项目、论文、切片、任务、事件、证据、论断、复现记录与节点追踪共 15 张表（含 FTS5 虚拟表）。全部核心查询强制绑定 \code{(owner_id, project_id)}，实测跨账号访问任务或文件均严格返回 404。系统通过 \code{max_active_research_jobs}（默认 2，上限 3）控制并发，工作台新建深度任务超时上限为 600 s（默认后端预算 300 s）。
+
+\paragraph{双轨自适应运行模式。}
+\code{laptop} 模式以 SQLite FTS5 关键词检索配合任意兼容 OpenAI 接口的远程 API，无需本地 GPU；\code{private} 模式启用本地向量召回与交叉重排，配置加载时强制校验全部模型端点均为本机回环地址，并关闭一切外部学术检索与在线 DOI 请求，满足未发表成果不出实验室的保密要求。
+
+\subsection{工具与模型选型}
+
+项目未使用 Coze、Dify 等低代码平台，而是基于 FastAPI + LangGraph 与 Node.js / React 直接实现，核心考量有三点：一是 PDF 解析必须保留 PyMuPDF 物理页码、双栏坐标与节内字符区间，供前端证据抽屉精确跳页；二是充分度路由（式~\ref{eq:s}）、逐字引文校验、预印本 DOI 分流与数值正则自查均属强状态确定性逻辑，编写在代码图中更易开展回归测试（当前 45 项后端自动化测试与 Ruff 检查全部通过）；三是双轨单机部署要求零外部平台依赖。各核心组件选型依据见表~\ref{tab:stack}。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{核心技术组件与模型选型依据}\label{tab:stack}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    组件 & 选用方案 & 选型依据 \\
+    \midrule
+    工作流编排 & LangGraph（StateGraph） & 支持“充分度评估→反思补搜→增量检索”有环回边与协同取消；每节点输入输出与耗时写入 traces 表，便于定位长尾瓶颈 \\
+    服务与推送 & FastAPI + SSE & 任务后台异步执行，结构化事件落库 \code{job_events}，断线后凭 \code{Last-Event-ID} 无损续接 \\
+    PDF 解析 & PyMuPDF（\code{pymupdf}） & C 底层解析快，可按页取块坐标 \code{bbox} 与字号，还原双栏序并保留真实物理页码 \\
+    混合检索 & SQLite FTS5（jieba）+ NumPy 精确内积 + RRF & 单项目通常为数篇至数百篇论文，内存矩阵精确余弦耗时仅数毫秒，无需独立向量库运维 \\
+    主生成模型 & 实验室：Qwen3.5-122B-A10B（GPTQ INT4，TP=2）；笔记本：任意 OpenAI 兼容 API & MoE 架构每次仅激活约 10B 参数，兼顾百亿级推理深度与高吞吐，实测分析节点中位耗时较 27B 稠密模型大幅下降 \\
+    独立核验模型 & Qwen3-30B-A3B-Instruct-2507（独立端口 :8010） & 与主生成物理隔离部署，解耦“生成者”与“审校者”角色，并在 trace 中显式审计每个判定的模型归属 \\
+    嵌入与重排 & Qwen3-Embedding-4B（1024 维）+ Qwen3-Reranker-4B & 支持中问英检跨语言召回；交叉编码重排概率同时作为相关性拒答门控依据 \\
+    引文与交付 & Citation.js（CSL）、docx、JSZip、PptxGenJS & 由标准 CSL 生成 GB/T 7714—2025 / IEEE / BibTeX，避免大模型手写引文错漏；PPTX 文本框与备注可直接编辑 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{关键流程}
+
+\subsubsection{八节点 LangGraph 角色分工工作流}
+
+深度调研工作流由一张含 8 个节点的有向状态图编排（图~\ref{fig:graph}）：\code{router}、\code{planner}、\code{retriever}、\code{analyst}、\code{judge}、\code{reflect}、\code{writer}、\code{verifier}（前端进度条将其归并展示为 6 个用户可感知阶段）。各节点职责见表~\ref{tab:nodes}。
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      nd/.style={draw=navy!80, rounded corners=2.5pt, fill=tint, align=center, font=\small, minimum width=2.45cm, minimum height=1.15cm, inner sep=2.5pt},
+      ndhi/.style={draw=teal, thick, rounded corners=2.5pt, fill=tealtint, align=center, font=\small, minimum width=2.45cm, minimum height=1.15cm, inner sep=2.5pt}]
+    \node[lab] (st) at (-1.95,0) {\textbf{START}};
+    \node[nd] (router) at (0,0) {\textbf{router}\\[-1pt]\footnotesize 模式与预算};
+    \node[nd] (planner) at (3.1,0) {\textbf{planner}\\[-1pt]\footnotesize 拆分子问题};
+    \node[nd] (retriever) at (6.2,0) {\textbf{retriever}\\[-1pt]\footnotesize 检索·入库·精排};
+    \node[nd] (analyst) at (9.3,0) {\textbf{analyst}\\[-1pt]\footnotesize 矩阵与论断};
+    \node[ndhi] (judge) at (12.4,0) {\textbf{judge}\\[-1pt]\footnotesize 计算 $S$，路由};
+    \node[nd] (reflect) at (12.4,-2.1) {\textbf{reflect}\\[-1pt]\footnotesize 缺口补搜词};
+    \node[nd] (writer) at (12.4,-4.2) {\textbf{writer}\\[-1pt]\footnotesize 写作或拒答};
+    \node[ndhi] (verifier) at (8.4,-4.2) {\textbf{verifier}\\[-1pt]\footnotesize 双层+规则核验};
+    \node[lab] (end) at (5.3,-4.2) {\textbf{END}};
+    \draw[arr] (st) -- (router);
+    \draw[arr] (router) -- (planner);
+    \draw[arr] (planner) -- (retriever);
+    \draw[arr] (retriever) -- (analyst);
+    \draw[arr] (analyst) -- (judge);
+    \draw[arr] (judge) -- (reflect) node[midway,left,lab]{证据不足且有预算};
+    \draw[arr] (reflect) -- (writer) node[midway,left,lab]{无新检索词};
+    \draw[arr] (reflect.west) -| (retriever.south) node[pos=0.28,above,lab]{增量补搜（有新词）};
+    \draw[arr] (judge.east) -- ++(0.7,0) |- (writer.east);
+    \node[lab, align=left, anchor=west] at (14.45,-2.1) {达标充分，\\或触发拒答};
+    \draw[arr] (writer) -- (verifier);
+    \draw[arr] (verifier) -- (end);
+  \end{tikzpicture}}
+  \caption{LangGraph 八节点状态机与反思补搜回边（\code{retriever} 内部依次执行多源检索、PDF 入库与混合精排）}\label{fig:graph}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{LangGraph 八个节点的职责与数据流}\label{tab:nodes}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X}
+    \toprule
+    节点 & 核心职责 \\
+    \midrule
+    \code{router} & 按模式初始化预算：快速模式不补搜、不解析 PDF；深度模式默认补搜 2 轮（上限 3），精读 PDF 默认 5 篇（上限 8，工作台常用 3 篇） \\
+    \code{planner} & 将研究问题拆解为 3--5 个子问题并生成 3--4 条英文检索式；支持用户前置确认与改写；模型异常时退回三条默认模板子问题 \\
+    \code{retriever} & 并发查询 arXiv 与 OpenAlex（每条检索式至多 8 篇，最多 5 条检索式），按归一化 DOI、arXiv 编号与归一化标题键去重；对开放获取 PDF 实施 SSRF 内网地址校验后下载入库；再于项目库内执行混合检索（每条取 6 条，预算 5000 字符），过滤重排分低于 0.45 的噪声片段，保留前 16 条编号为 E01--E16 \\
+    \code{analyst} & 仅依据编号证据抽取文献矩阵、绑定证据编号与子问题序号的候选论断及未覆盖缺口；引用无效编号的论断直接丢弃 \\
+    \code{judge} & 确定性计算相关性 $R$、覆盖率 $C$、来源可信度 $E$ 与综合充分度 $S$，决定进入写作、触发补搜或诚实拒答 \\
+    \code{reflect} & 针对未覆盖缺口生成 2--3 条未重复的英文检索式；无新检索式则跳出循环进入写作/拒答 \\
+    \code{writer} & 基于前 14 条合法证据撰写分节报告，要求事实句带编号并区分事实与综合分析；参考文献与 BibTeX 由真实元数据程序化生成；拒答分支列出已尝试检索词、最高相关性与上游检索诊断 \\
+    \code{verifier} & 执行两层核验与确定性复核（2.3.5 节），并在报告开篇汇总“已确认事实、关键缺口、建议优先精读篇目”；拒答任务直接跳过核验返回 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{双栏 PDF 解析与父子分块入库}
+
+PDF 解析调用 PyMuPDF 的 \code{get_text("dict")} 提取每页文本块坐标与字号（图~\ref{fig:ingest}a），合并块内换行并接回行尾软连字符断词。当单页至少有 4 个文本块且左栏（右边界 $\le 52\%$ 页宽）与右栏（左边界 $\ge 48\%$ 页宽）各不少于 2 块时，按“顶部跨栏块 → 左栏由上至下 → 右栏由上至下 → 底部跨栏块”重排阅读顺序；否则按纵横坐标排序。标题综合常见章节名正则、字号不小于中位数 1.15 倍（$\le 50$ 字）及加粗编号特征判定，据此切分章节并记录每段所属物理页。若整篇均值低于 80 字符/页，则自动标记为扫描件，仅保留摘要级证据并提示前置 OCR。当前解析器暂未实现页眉页脚剔除。
+
+分块采用无重叠两级结构：节内先按空行切段并保持 Markdown 表格与代码块原子完整，段落合并为不超过 2400 字的父块；父块内进一步打包为不超过 450 字的子块（超长单段在 850 字上限内按句界切分），精准记录物理页码（取区间中点所在页）、节名与节内字符起止偏移。子块经 jieba 搜索模式分词写入 FTS5；\code{hybrid} 模式下将“节名加正文”编码为 1024 维 float32 向量存入 SQLite。
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[lab, anchor=east] at (-1.7,0) {\textbf{(a) 入库}};
+    \node[sb] (a1) at (0,0) {按页提取文本块\\\scriptsize\code{get_text("dict")}\\\footnotesize 保留坐标与字号};
+    \node[sb] (a2) at (3.6,0) {块内清洗与双栏排序\\接回行尾软连字符};
+    \node[sb] (a3) at (7.2,0) {识别标题并分节\\记录每段物理页码};
+    \node[sb] (a4) at (10.8,0) {父子两级无重叠分块\\父块 $\le$ 2400 字\\子块 $\le$ 450 字};
+    \node[sb] (a5) at (14.4,0) {写入 SQLite\\FTS5 倒排索引\\hybrid 另存向量};
+    \foreach \a/\b in {a1/a2,a2/a3,a3/a4,a4/a5}{\draw[arr] (\a) -- (\b);}
+    \node[lab, anchor=east] at (-1.7,-3.7) {\textbf{(b) 检索}};
+    \node[sb] (b1) at (0,-3.7) {构造查询\\最多 24 个分词\\OR 逻辑连接};
+    \node[sb, minimum height=9mm] (b2a) at (3.6,-2.85) {FTS5 BM25，前 30};
+    \node[sb, minimum height=9mm] (b2b) at (3.6,-4.55) {向量余弦内积，前 30};
+    \node[sb] (b3) at (7.2,-3.7) {加权 RRF 融合\\$k=60$，权重各 0.5};
+    \node[sb] (b4) at (10.8,-3.7) {前 24 条交叉重排\\保留 Top-1 防挤出\\按父块去重取前 $K$};
+    \node[sb] (b5) at (14.4,-3.7) {按预算组装上下文\\邻块 $\to$ 父块 $\to$ 本块};
+    \draw[arr] (b1) -- (b2a); \draw[arr] (b1) -- (b2b);
+    \draw[arr] (b2a) -- (b3); \draw[arr] (b2b) -- (b3);
+    \draw[arr] (b3) -- (b4); \draw[arr] (b4) -- (b5);
+  \end{tikzpicture}}
+  \caption{双栏 PDF 入库解析与三阶段混合检索精排流水线}\label{fig:ingest}
+\end{figure}
+
+\subsubsection{三阶段混合检索与上下文组装}
+
+检索请求严格带用户与项目过滤（图~\ref{fig:ingest}b）。稀疏路通过 FTS5 BM25 召回前 30；稠密路以 NumPy 计算查询向量与项目子块矩阵的精确余弦内积取前 30（\code{laptop} 模式下仅启用稀疏路，权重为 1）。两路通过加权倒数秩融合合并：
+\begin{equation}
+  \mathrm{RRF}(d)=\frac{w_{\mathrm{dense}}}{k+\mathrm{rank}_{\mathrm{dense}}(d)}+\frac{w_{\mathrm{sparse}}}{k+\mathrm{rank}_{\mathrm{sparse}}(d)},\qquad k=60,\ w_{\mathrm{dense}}=w_{\mathrm{sparse}}=0.5 \label{eq:rrf}
+\end{equation}
+融合后取前 $\max(3K,24)$ 条，其中前 24 条送入交叉重排模型；若融合首条被重排挤出前 $K$ 则自动放回首位作为保底。随后按父块去重取前 $K$ 条（工作流 $K=6$），在字符预算内按“前邻块+本块+后邻块 → 父块 → 本块”逐级回填完整实验前提语境，并保留页码、节名、字符偏移与各路得分。
+
+\subsubsection{充分度定量评估与动态路由}
+
+\code{judge} 节点不依赖模型主观判断，而是确定性计算三项指标：
+\begin{itemize}
+  \item \textbf{相关性 $R$}：前 5 条证据重排分均值（无重排分时回退稠密分，再退至 $\min(1,30\times \mathrm{RRF})$）；
+  \item \textbf{子问题覆盖率 $C$}：已被至少一条绑定有效证据的候选论断覆盖的子问题占比；
+  \item \textbf{来源可信度 $E$}：前 10 条证据均值，全文 PDF 切片记 1.0，具备 DOI 或 arXiv 编号的权威摘要记 0.7，其余记 0.45。
+\end{itemize}
+\begin{equation}
+  S = 0.35\,R + 0.40\,C + 0.25\,E \label{eq:s}
+\end{equation}
+记相关性硬门限为 $\theta_R$（存在重排分时 $\theta_R=0.78$，否则 $\theta_R=0.30$），已完成补搜轮数为 $t$，预算为 $t_{\max}$。状态机按以下确定顺序路由：
+\begin{enumerate}
+  \item 无有效证据：$t<t_{\max}$ 则补搜，否则拒答；
+  \item 预算耗尽（$t\ge t_{\max}$）或本轮补搜无新增证据（$t>0$）：若 $R<\theta_R$ 或 $S<0.55$ 则拒答，否则写作；
+  \item 满足 $R\ge\theta_R$、$S\ge 0.72$ 且无缺口（或 $C\ge 0.99$）：立即放行写作；
+  \item 其余情况：触发 \code{reflect} 补搜。
+\end{enumerate}
+
+\subsubsection{两层核验与确定性代码护栏}
+
+报告生成后进入两层核验（图~\ref{fig:verify}）。第一层核查全部被引论文的真实性：直接识别 \code{10.48550/arxiv.} DataCite 前缀并校验其中的 arXiv 编号；常规 DOI 查 Crossref（失败自动重试一次，仍失败则回退自带 arXiv 编号）；无 DOI 条目按标题词袋相似度（$\ge 0.72$）与年份差（$\le 1$）匹配 Crossref，区分 \code{not_found} 与 \code{network_error}。
+
+第二层对至多 12 条核心论断以 4 路并发审计，采用\textbf{独立模型裁判 + 确定性代码护栏}双重约束：未绑定有效编号的论断直接判为 \code{insufficient}；其余送入核验模型，强制输出论断场景（\code{claim_setting}）、实测场景（\code{evidence_setting}）、场景匹配度（\code{scope_match}）及原文逐字短句（\code{scope_quote}）。随后由确定性代码复核：（1）判为 \code{supported} 必须同时满足 \code{scope_match=direct} 且 \code{scope_quote} 经 NFKC 归一化后在证据原文中逐字命中（至多允许省略号处缺 1 个非否定词），否则强制降级；（2）若论断含 2G--6G 网络代际限定而引文原文未出现对应代际，直接拦截降级；（3）针对共享引文的改写正文段额外复核（最多 32 句），非支持论断附保守改写建议并保留改写前原句。
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[lab, anchor=east] at (-1.7,0) {\textbf{第一层}};
+    \node[sb] (l1) at (0,0) {被引论文元数据\\DOI · arXiv 编号\\标题 · 年份};
+    \node[sb] (l2) at (3.6,0) {若为 \code{10.48550/}\\\code{arxiv.} 前缀\\直接校验 arXiv 编号};
+    \node[sb] (l3) at (7.2,0) {否则查 Crossref\\超时重试一次\\失败回退 arXiv};
+    \node[sb] (l4) at (10.8,0) {无 DOI 条目\\按标题相似度 ($\ge 0.72$)\\与年份匹配};
+    \node[sb, text width=3.35cm] (l5) at (14.6,0) {\textbf{元数据状态}\\\scriptsize\code{verified_doi} / \code{verified_arxiv}\\\code{verified_title_match}\\\code{not_found} / \code{network_error}};
+    \foreach \a/\b in {l1/l2,l2/l3,l3/l4,l4/l5}{\draw[arr] (\a) -- (\b);}
+    \node[lab, anchor=east] at (-1.7,-3.5) {\textbf{第二层}};
+    \node[sb] (m1) at (0,-3.5) {候选论断（至多 12 条）\\无有效编号直接标为\\\code{insufficient}};
+    \node[sb] (m2) at (3.6,-3.5) {独立裁判输出 JSON\\\code{verdict} · \code{scope_match}\\\code{scope_quote}};
+    \node[sb] (m3) at (7.2,-3.5) {确定性代码复核\\\code{supported} 须 \code{direct}\\且引文逐字命中原文};
+    \node[sb] (m4) at (10.8,-3.5) {代际与正文复核\\2G--6G 缺失即降级\\复核共享引文改写句};
+    \node[sb, text width=3.35cm] (m5) at (14.6,-3.5) {\textbf{核验裁定（verdict）}\\\scriptsize\code{supported} / \code{partial}\\\code{refuted} / \code{insufficient}\\\code{unverified}（附改写）};
+    \foreach \a/\b in {m1/m2,m2/m3,m3/m4,m4/m5}{\draw[arr] (\a) -- (\b);}
+  \end{tikzpicture}}
+  \caption{两层核验与确定性代码护栏流程}\label{fig:verify}
+\end{figure}
+
+\subsubsection{下游科研辅助工具}
+
+\paragraph{基于规则的实验复现清单。}
+针对已入库全文 PDF，程序逐页提取排序后文本，以多学科正则表达式匹配六类复现要素（数据集与划分、对比基线、覆盖通信/生医/AI 的评价指标、超参与算力、开源代码仓库链接、局限与前提）。每类最多保留 5 条带物理页码的原句，并按文件版本缓存。该功能不调用生成模型，原文未写明的条目如实显示 0 条，避免编造代码链接或超参。
+
+\paragraph{规则加模型投稿前自查。}
+先执行确定性规则校验：提取草稿句中的数值与单位（百分比、倍数、个百分点、毫秒），若未出现在该句引用的原文片段中则标为“无依据数据”；出现“全面超越”“必然导致”“完全证明”等绝对词则标为“过强因果”。随后交核验模型补充检查“跨场景外推”与“缺实验条件”。代码限制模型改写不得新增原句没有的数字或改变 \code{[n]} 引文编号，模型超时则自动降级保留规则结果。
+
+\paragraph{六页组会幻灯片生成。}
+勾选项目研究记录后，按汇报顺序生成六页提纲（本周研究进展、方法比较与进展、原文依据、分歧与待证问题、下一步实验、来源索引）。每页正文与演讲备注均可在界面编辑，由浏览器端 PptxGenJS 导出可编辑 PPTX。
+
+\subsection{难点与解决}
+
+\subsubsection{难点一：真实论文跨场景外推难以被一阶核验检出}
+
+针对 1.2 节的 6G 运维/Kubernetes 案例，初版提示词只宽泛询问“证据是否支持论断的方法与指标”。由于 E02 确含 LoRA、时延与准确率实验，初版将其误判为 \code{supported}。重构方案结合了提示词约束与程序复核：一方面要求独立核验模型分别抽取 \code{claim_setting} 与 \code{evidence_setting}，并从原文逐字摘出 \code{scope_quote}；另一方面由代码强制校验 \code{scope_match=direct}、原句逐字命中与网络代际一致。对相同历史输入（C03 与 E02）重跑后，独立模型输出 \code{insufficient / scope_mismatch}（置信度 0.95），并给出保守改写建议（表~\ref{tab:scope}）。
+
+\subsubsection{难点二：预印本 DataCite DOI 误杀与越界引用编号}
+
+Run 1 中引文元数据有效率仅 77.31\%（T03 低至 16.67\%），且 T04 出现超出证据池的越界编号 [E16]（均值 0.125）。排查发现 OpenAlex 给 arXiv 预印本附带的 \code{10.48550/arxiv.} 属 DataCite 前缀，Crossref 查不到而返回 404。为此，核验器新增了 DataCite 前缀直接识别、Crossref 重试与 arXiv 回退链，并在分析与写作节点收紧合法编号白名单和实体约束。修复后 Run 2 的全组引文有效率升至 100.00\%，越界编号清零，T04 与 T07 支持率分别从 42.9\%、25.0\% 升至 100.0\%（表~\ref{tab:r1r2}）。因两次运行调用实时外部检索源，召回论文不完全一致，实际变化由修复与检索共同作用。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{修复前后（Run 1 与 Run 2）代表性题目对比}\label{tab:r1r2}
+  \input{fig/tables/tab_r1r2.tex}
+\end{table}
+
+\subsubsection{难点三：全文高权重掩盖低相关性导致的虚构题强行作答}
+
+Run 1 中三道虚构对抗题（T14--T16）均被强行作答，原因是词面命中含 IEEE、Quantum 等词的真实全文 PDF，其可信度 $E=1.0$ 抬高了综合分 $S$。统计 Run 1 全部 16 题的重排相关性发现：13 道可答题落在 $[0.8598, 0.9931]$，3 道不可答题均 $\le 0.7368$，二者之间存在清晰的经验分离带（图~\ref{fig:gate}）。据此标定单条证据保留线 0.45 与全局作答硬门限 $\theta_R=0.78$。标定后，Run 2 拒答判断 15/16 正确，Run 4 达到 16/16 全对；历史拒答回放也验证了即使 $S=0.76\ge 0.72$，仍会被 $R=0.30<0.78$ 按门限拦下。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=13.5cm,y=1cm]
+    % Separation gap shading
+    \fill[tealtint] (0.7368,0) rectangle (0.8598,2.05);
+    % Axis
+    \draw[-{Stealth[length=2mm]}, draw=navy!80] (0,0) -- (1.05,0) node[right,lab]{$R$};
+    \foreach \v in {0,0.2,0.4,0.6,0.8,1.0}{\draw[draw=navy!80] (\v,0) -- (\v,-0.1) node[below,lab]{\v};}
+    % Threshold vertical lines
+    \draw[dashed, draw=amber, line width=0.8pt] (0.45,-0.1) -- (0.45,2.1) node[above,font=\footnotesize\color{amber!90!black}]{单条保留线 0.45};
+    \draw[dashed, draw=teal, line width=0.95pt] (0.78,-0.1) -- (0.78,2.1) node[above,font=\footnotesize\bfseries\color{teal}]{作答硬门限 0.78};
+    % Range bars
+    \draw[line width=2.6pt, draw=amber!85!black] (0.0,1.25) -- (0.7368,1.25);
+    \fill[amber!85!black] (0.7368,1.25) circle (2.2pt);
+    \node[font=\footnotesize, fill=white, inner sep=1.5pt, anchor=south] at (0.21,1.34) {T14--T16（应拒答）：$R \le 0.7368$};
+    \draw[line width=2.6pt, draw=navy] (0.8598,0.58) -- (0.9931,0.58);
+    \fill[navy] (0.8598,0.58) circle (2.2pt) (0.9931,0.58) circle (2.2pt);
+    \node[font=\footnotesize, fill=white, inner sep=1.2pt, anchor=south] at (0.935,0.68) {T01--T13：0.86--0.99};
+    \node[font=\scriptsize\color{teal!90!black}, fill=tealtint, inner sep=1pt] at (0.7983,0.19) {分离带};
+  \end{tikzpicture}
+  \caption{Run 1 全部 16 题重排相关性 $R$ 的实测分离区间与门限标定（依据评测汇总范围绘制）}\label{fig:gate}
+\end{figure}
+
+\subsubsection{难点四：多轮精读长尾超时与双卡算力均衡}
+
+在每题 240 s 硬预算下，Run 3（27B 稠密主模型 + 独立 30B 裁判）因 \code{analyst} 证据精读节点中位耗时高达 73.27 s，导致 13 题超时。此后将主模型切换为双卡张量并行的 MoE 架构 Qwen3.5-122B-A10B（单次激活约 10B 参数），并将向量/重排部署于 GPU 0、独立裁判部署于 GPU 1。调整后，Run 4 中 \code{analyst} 中位耗时降至 22.90 s，16 题全部在预算内零超时完成（图~\ref{fig:stage}）。
+
+% =====================================================================
+\section{功能清单}
+
+系统围绕高校科研常见工作流程提供 10 项协同功能（表~\ref{tab:features}），核心界面实机画面见图~\ref{fig:ui-home} 至图~\ref{fig:ui-write}。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{研途 ResearchPilot 2.0 功能清单与对应校园科研场景}\label{tab:features}
+  \begin{tabularx}{\textwidth}{c>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.7cm}}
+    \toprule
+    序号 & 功能模块 & 功能说明 & 对应真实场景 \\
+    \midrule
+    1 & 多源深度调研 & 支持子问题前置确认、年份窗口、补搜轮数（0--3）与精读 PDF 上限设置；联检 arXiv、OpenAlex 与项目 PDF，输出带证据编号的综述报告 & 开题立项、课程与学位综述 \\
+    2 & 证据抽屉与跳页 & 点击报告内任意证据编号，查看论文题名、全文/摘要层级、物理页码、节内字符偏移、RRF/重排分与元数据核验状态；全文证据一键跳转 PDF 原页 & 回应导师追问“数字出自哪一页” \\
+    3 & 论断核验审计表 & 展示引文元数据有效率与论断支持率，逐条列出核验结论、置信度、依据与保守改写建议，标示跨场景外推风险 & 组会、答辩与投稿前事实自查 \\
+    4 & 智能文献库与检索 & 按账号与项目隔离管理私有 PDF（空库支持一键新建项目并上传），执行双栏解析与混合检索，展示毫秒级耗时分解与命中页码 & 在私有论文包中精查指标与原句 \\
+    5 & 实验复现清单 & 用正则按页提取数据集、基线、指标、超参与算力、代码链接与局限原句（每类至多 5 条），缺项留空，一键导入实验计划 & 动手复现前摸清配置与硬件门槛 \\
+    6 & 文献比较矩阵 & 对调研文献或勾选的多篇论文生成横向对比矩阵，支持缺失单元格定向补搜并导出带页码 CSV & 3--5 篇代表作横向比选复现基线 \\
+    7 & 论文写作与自查 & 证据带出处一键加入草稿；规则+模型投稿前自查与逐句对照润色；端侧切换 GB/T 7714—2025、IEEE、BibTeX，导出 Word 与 LaTeX ZIP & Related Work 撰写与国标引文排版 \\
+    8 & 研究记录与组会 PPTX & 归档原文摘录、复现计划与证据缺口；勾选记录自动生成六页组会提纲与演讲备注，在线修改后导出可编辑 PPTX & 每周课题组组会材料筹备 \\
+    9 & 免登录示例回放 & 入口页内置正例（含 [E02] 引导高亮）与拒答案例，0 后端请求、0 模型消耗；配套五步交互教程与两页教学 PDF & 3 分钟免配置体验与新生上手 \\
+    10 & 融合科研工具箱 & 保留 V1 找论文（批量纳入/稍后读/排除）、论文先修罗盘、多 PDF 创新点分析与参考文献批量核验模块 & 陌生领域入门与历史文稿体检 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \shot[0.88\textwidth]{fig/shots/home.png}
+  \caption{深度调研工作台界面：研究问题输入、快捷提问模板、快/深模式切换与研究范围控制}\label{fig:ui-home}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/report.png}
+    \caption{分节调研报告与可点击 [E01]--[E13] 证据角标}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/drawer.png}
+    \caption{右侧证据溯源抽屉（页码、偏移、Rerank 与跳页）}
+  \end{subfigure}
+  \caption{深度调研报告与原文证据抽屉联动视图}\label{fig:ui-report}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/verify.png}
+    \caption{论断与核验审计表（逐条置信度与核验说明）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/library.png}
+    \caption{智能文献库混合检索（毫秒级分项耗时与跳页）}
+  \end{subfigure}
+  \caption{论断核验表与智能文献库检索实机界面}\label{fig:ui-verify}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/repro.png}
+    \caption{实验复现清单六维线索抽取与导入}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/slides.png}
+    \caption{项目研究记录与六页组会 PPTX 导出}
+  \end{subfigure}
+  \caption{实验复现清单与组会幻灯片生成界面（取自演示录屏画面）}\label{fig:ui-repro}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/writing.png}
+    \caption{带来源映射的项目相关工作草稿与导出}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/citefmt.png}
+    \caption{端侧 Citation.js 国标 GB/T 7714—2025 排版与缺项提醒}
+  \end{subfigure}
+  \caption{论文写作草稿与多格式引文排版界面}\label{fig:ui-write}
+\end{figure}
+
+% =====================================================================
+\section{使用说明}
+
+\subsection{运行环境与访问方式}
+
+系统为纯 Web 工作台，启动后通过浏览器访问本机地址 \code{http://127.0.0.1:3001}。基础依赖为 Node.js 22+（实测 v24）、npm、Python 3.12 与 \code{uv}，支持 Linux / macOS（Windows 建议使用 WSL2 运行 Bash 启动脚本）。三种运行方式对照见表~\ref{tab:env}。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{三种运行方式与硬件、检索策略对照}\label{tab:env}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}}
+    \toprule
+    运行方式 & 硬件要求 & 模型与检索策略 & 实测表现 \\
+    \midrule
+    免登录示例回放 & 任意主流浏览器 & 无需模型或 API Key；读取随前端打包的真实历史归档与引导数据 & 全程新增业务请求为 0，适合 3 分钟快速验收 \\
+    笔记本模式（\code{laptop}） & 普通笔记本，无需 GPU & 任意 OpenAI 兼容 API；SQLite FTS5 关键词检索 + 公开学术检索 & 冷启动 2.054 s；健康检查返回 \code{retrieval_mode: sparse} \\
+    实验室私有模式（\code{private}） & 多卡 GPU 服务器 & 本地部署主模型、独立裁判、嵌入与重排；启用三阶段混合检索，强制阻断外网 & 冷启动 2.022 s（不含权重加载）；返回 \code{hybrid} 与 \code{offline: true} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{使用步骤}
+
+\subsubsection{评委最短三步复现路线（免注册、免 API Key、3 分钟内完成）}
+
+无需准备测试 PDF 或配置大模型密钥，拉起服务后打开 \code{http://127.0.0.1:3001}，按以下三步即可核验核心能力（界面参考图~\ref{fig:replay} 与图~\ref{fig:pair}）：
+
+\begin{enumerate}
+  \item \textbf{打开入口页，点击「免登录看示例报告」}。
+        \textit{预期结果}：立即打开 Self-RAG 与 CRAG 方法比较的历史归档报告，顶部显示“10/10 条论断获支持，引文元数据有效率 100\%”，全程无等待、无后端推理请求。
+  \item \textbf{点击顶部引导卡片的「查看这句话的依据」（对应 \code{[E02]}）}，或点击正文中任意蓝色证据编号。
+        \textit{预期结果}：弹出原文依据窗口，展示论文标题、\textbf{「全文定位 · 第 3 页」}与高亮英文原句（\emph{“while SELF-RAG uses reflection tokens to decide the need for retrieval and to self-evaluate generation quality.”}），支持直达公开文献源并返回原引文。
+  \item \textbf{返回入口页，点击「看系统何时拒答」}。
+        \textit{预期结果}：打开针对虚构“2029 年 IEEE 8G 量子香蕉协议吞吐量”的历史任务。页面不编造吞吐量数字，而是标注「证据不足（已拒答）」，并列出已尝试检索词、2 条低相关候选材料、最高相关性 $R=0.30$ 与综合分 $S=0.76$，以及上游 OpenAlex HTTP 429 限流诊断。
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/login.png}
+    \caption{免登录示例报告与拒答案例入口}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/evidence_modal.png}
+    \caption{点击 [E02] 查看全文第 3 页原文与公开来源}
+  \end{subfigure}
+  \caption{三步免配置体验的关键界面（取自演示录屏画面）}\label{fig:replay}
+\end{figure}
+
+\subsubsection{进阶路线：本地部署与完整科研闭环体验}
+
+\noindent\textbf{步骤 1：安装依赖并一键启动服务。}
+\begin{lstlisting}
+npm ci
+npm --prefix client ci && npm --prefix client run build
+(cd ai_service && uv sync --frozen --python 3.12)
+test -f .env || cp .env.example .env
+
+# 笔记本模式：在 .env 填入 LLM_API_BASE_URL、LLM_API_KEY、LLM_MODEL
+./scripts/start_profile.sh laptop
+# 实验室私有离线模式（本地模型服务已就绪）
+./scripts/start_profile.sh private
+\end{lstlisting}
+若默认端口被占用，可通过环境变量指定端口启动独立实例：
+\begin{lstlisting}
+PORT=3101 AI_SERVICE_PORT=8101 ./scripts/start_profile.sh laptop
+\end{lstlisting}
+
+\noindent\textbf{步骤 2：登录并体验 PDF 原文定位与复现清单。}
+注册登录后进入「智能文献库」，空库状态下可直接点「上传第一篇 PDF」（系统自动新建默认项目并解析入库），推荐使用仓库自带的两页教学样本 \code{client/public/examples/retrieval-note.pdf}。输入关键词 \code{original phrase} 执行「混合检索」，点击「打开 PDF 第 2 页」核对原文；随后展开论文下方的「实验复现清单」并导入实验计划卡。
+
+\noindent\textbf{步骤 3：发起实时深度调研并审计核验表。}
+进入「深度调研」，输入研究问题或点选“比较方法 / 梳理现状 / 核查实验结果”模板，按需展开「研究范围」限定年份、补搜轮次与精读 PDF 上限；点击「先确认子问题」人工微调后启动调研。完成后在「调研报告」「文献矩阵」「论断与核验表」间切换复核。
+
+\noindent\textbf{步骤 4：证据入稿、投稿自查与组会 PPTX 导出。}
+在证据卡点击「加入写作草稿」，进入「论文写作」运行「投稿前自查」，并在「参考文献格式与复制」中切换 GB/T 7714—2025、IEEE 或 BibTeX，导出 Word / LaTeX ZIP；返回文献库「项目研究记录」勾选本周摘录，生成六页提纲并在线修改后下载可编辑 PPTX。
+
+% =====================================================================
+\section{实际效果}
+
+\subsection{评测设置与口径说明}
+
+固定评测集 \code{benchmark_v1.json}（SHA-256 前缀 \code{90b1eb3b}）共 16 题：方法对比 4 题、事实查找 4 题、指标核查 3 题、观点分歧 2 题，以及 3 道虚构不可答对抗题（T14--T16，涉及虚构 8G 协议、内部机密基准与新药试验）。我们在同一题集与每题 240 s 硬超时预算下完成 7 组共 112 次端到端运行（Run 3 与 Run 4 并发为 1），配置归档见表~\ref{tab:cfg}。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{七组实验配置与不可变归档编号（位于 \code{docs/competition-evidence/eval_runs/}）}\label{tab:cfg}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.5cm}}
+    \toprule
+    组别 & 流程与关键变量 & 主模型 / 核验模型 & 归档编号 \\
+    \midrule
+    B0 & 纯大模型直接回答，不检索；是否拒答按输出关键词判定 & Qwen3-30B-A3B / -- & 20261129-122049 \\
+    B2 & 快速模式：单轮纯摘要检索（\code{max_pdfs=0}），不补搜 & Qwen3-30B-A3B / 同主模型 & 20261129-122235 \\
+    无反思补搜 & 深度模式：解析至多 3 篇全文 PDF，关闭补搜（\code{max_iter=0}） & Qwen3-30B-A3B / 同主模型 & 20261129-130515 \\
+    Run 1 & 深度模式：全文 PDF（3 篇）+ 补搜（2 轮），调优前基线 & Qwen3-30B-A3B / 同主模型 & 20261129-123029 \\
+    Run 2 & 同 Run 1，修复 DataCite DOI、编号白名单与 $\theta_R=0.78$ 门限后 & Qwen3-30B-A3B / 同主模型 & 20261129-124921 \\
+    Run 3 & 升级异构独立裁判与逐字原句复核（27B 稠密主模型） & Qwen3.5-27B / Qwen3-30B-A3B & 20261130-065147 \\
+    Run 4 & 同 Run 3 严苛独立核验，主模型换用双卡 MoE & Qwen3.5-122B-A10B / Qwen3-30B-A3B & 20261130-152925 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{严格统计口径。}
+引文有效率、论断支持率与覆盖率仅对“未超时失败且未拒答”的 $n$ 份报告求均值；完成率与拒答判断正确率以全组 16 题为分母。B0 不含检索与证据池，评测脚本将其三项质量指标固定占位为 0、0、0.5，故表~\ref{tab:eval} 与图~\ref{fig:eval} 不作实测值列示。特别说明：\textbf{口径 A（B0--Run 2）使用历史同源核验，口径 B（Run 3--Run 4）引入独立 30B 场景边界裁判与逐字 \code{scope_quote} 强校验}，两套口径核验严格度不同，阅读对比时应分口径看待。
+
+\subsection{固定基准端到端对比与消融分析}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{固定 16 题基准七组 112 次端到端实测结果（按核验口径分组）}\label{tab:eval}
+  {\setlength{\tabcolsep}{4.2pt}\input{fig/tables/tab_eval.tex}}\par\vspace{2pt}
+  {\footnotesize\color{slate} $^{*}$Run 3 有 13 题在 240 s 预算内超时，三项质量指标仅由唯一未超时且未拒答的 T16（$n=1$）得出，不代表整组水平。}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[barstyle, width=\textwidth, height=6.5cm, bar width=5.5pt, ymax=132,
+      ytick={0,20,40,60,80,100}, ylabel={指标值（\%）}, xtick={0,1,2,3,4,5,6},
+      xticklabels={{B0},{B2},{无反思补搜},{Run 1},{Run 2},{Run 3$^{*}$},{Run 4}},
+      legend style={at={(0.5,-0.15)},anchor=north,legend columns=4}]
+      \addplot[draw=navy, fill=navy!88] table[x expr=\coordindex,y=citation] {fig/data/eval_summary.csv};
+      \addplot[draw=teal!90!black, fill=teal!80] table[x expr=\coordindex,y=support] {fig/data/eval_summary.csv};
+      \addplot[draw=slate, fill=slate!45] table[x expr=\coordindex,y=coverage] {fig/data/eval_summary.csv};
+      \addplot[draw=amber!90!black, fill=amber!75] table[x expr=\coordindex,y=abstain] {fig/data/eval_summary.csv};
+      % Caliber divider line between Run 2 (x=4) and Run 3 (x=5)
+      \draw[dashed, thick, draw=slate] (axis cs:4.5,0) -- (axis cs:4.5,127);
+      \node[font=\scriptsize\color{slate}, anchor=east] at (axis cs:4.42,122) {$\leftarrow$ 口径 A：同源核验};
+      \node[font=\scriptsize\color{teal!90!black}, anchor=west] at (axis cs:4.58,122) {口径 B：独立严格裁判 $\rightarrow$};
+      \node[font=\scriptsize\color{amber!90!black}, align=center] at (axis cs:5.08,108) {$n=1$（13 超时）};
+      \legend{引文有效率,论断支持率,覆盖率,拒答判断正确率}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{固定 16 题基准各组核心指标分口径对比（B0 无结构化检索池不列前三项；Run 3 仅 1 题作答）}\label{fig:eval}
+\end{figure}
+
+结合表~\ref{tab:eval}、图~\ref{fig:eval} 与相邻配置差值（表~\ref{tab:delta}），核心实证结论如下：
+\begin{enumerate}
+  \item \textbf{三项修复带来质量提升（Run 1 $\to$ Run 2）}：修复 DataCite 预印本 DOI 识别、编号白名单与 $\theta_R=0.78$ 门限后，引文有效率提高 22.69 个百分点至 100.00\%，论断支持率提高 18.14 个百分点至 92.38\%（13 道可答题中 11 题达 100\%），拒答判断正确率提高 12.50 个百分点。Run 2 覆盖率表观下降 10.63 个百分点，原因是分母 $n$ 从 16 变为 14——Run 1 未拒答虚构题（T14--T16），把无依据作答虚计为了 100\% 覆盖。
+  \item \textbf{动态反思补搜补齐复杂题缺口并消除误拒答（无反思补搜 $\to$ Run 2）}：开启反思补搜后，整组覆盖率提高 5.77 个百分点（图~\ref{fig:cov} 显示多维对比题 T10 从 25\% 升至 100\%，T01 与 T12 均由 75\% 升至 100\%）。原本单轮被误拒答的 T13（父子分片综述）经补搜成功作答并取得三项指标 100\%，带动拒答判断多对 1 题。
+  \item \textbf{相对纯摘要单轮检索（B2 $\to$ Run 2），换来全文页码证据与 100\% 元数据核验}：B2 属快速摘要模式（\code{max_pdfs=0}），耗时较短（50.3 s），但缺少正文物理页定位，预印本引文有效率仅 88.27\%。完整流程因全文解析多耗 59.8 s，却将引文有效率提至 100\%，并让正文中的核心数字能够回跳原 PDF 页核实。
+  \item \textbf{独立严格裁判下的性能与保守边界（Run 3 $\to$ Run 4）}：换用 122B-A10B MoE 后，完成率由 3/16 恢复至 16/16，引文有效率保持 100\%，拒答判断达成 16/16（100\%）全对。在更严苛的独立 30B 场景核验下，Run 4 论断支持率为 73.91\%（表~\ref{tab:run4} 显示 13 道可答题中 9 题在 80\%--100\%，仅 T01、T05 因公开全文未覆盖细分对比条件全部降级为 \code{insufficient}），体现了系统“宁可提示回原文复核、不轻易放行外推”的保守策略。
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{相邻配置指标差值（前四列为百分点，末列为 P50 秒数差）}\label{tab:delta}
+  \input{fig/tables/tab_delta.tex}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[barstyle, width=\textwidth, height=5.1cm, bar width=6pt, ymax=116,
+      ytick={0,25,50,75,100}, ylabel={子问题覆盖率（\%）}, xtick={0,1,2,3,4,5,6,7,8,9,10,11},
+      xticklabels from table={fig/data/cov_nr_r2.csv}{task},
+      legend style={at={(0.5,-0.17)},anchor=north,legend columns=2}]
+      \addplot[draw=slate, fill=slate!35] table[x expr=\coordindex,y=nr] {fig/data/cov_nr_r2.csv};
+      \addplot[draw=navy, fill=navy!85] table[x expr=\coordindex,y=r2] {fig/data/cov_nr_r2.csv};
+      \legend{无反思补搜（单轮）,Run 2（动态反思补搜）}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{无反思补搜与 Run 2 在 T01--T12 上的逐题覆盖率对比（两组均作答的 12 题；另 T13 经补搜消除了误拒答）}\label{fig:cov}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\footnotesize
+  \caption{旗舰版 Run 4（122B-A10B 生成 + 30B 独立裁判）逐题审计明细}\label{tab:run4}
+  {\setlength{\tabcolsep}{4pt}\input{fig/tables/tab_run4.tex}}
+\end{table}
+
+\subsection{典型真实案例实证}
+
+\paragraph{案例一：拦截“Kubernetes 文档问答外推 6G 运维”跨场景误引。}
+表~\ref{tab:scope} 对比了历史任务 \code{job_138054045936}（图~\ref{fig:scope-job}）中同一对输入（C03 与 E02）在核验升级前后的判定结果。独立 30B 裁判指出，E02 实测基准是 Kubernetes 官方技术文档问答，与目标 6G 运维分属不同领域，因此将旧版 \code{supported} 修正为 \code{insufficient / scope_mismatch}，并给出保守改写建议。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{历史案例 C03 与 E02 的同输入前后核验对照}\label{tab:scope}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    论断 C03 & In 6G network intelligent operations, self-adaptive RAG systems achieve a trade-off between real-time latency and accuracy through LoRA adaptation, where different LoRA configurations on Llama-3 models are evaluated on groundedness and correctness. \\
+    证据 E02 原文 & We study quality-latency-resource trade-offs in a documentation-grounded retrieval-augmented generation (RAG) system that uses Low-Rank Adaptation (LoRA) of the generator. We build a manually verified benchmark of 5,144 question-answer pairs over the official Kubernetes documentation \dots \\
+    旧版判定 & \code{supported}（未审查实验场景差异） \\
+    独立裁判复核 & \code{insufficient}，\code{scope_mismatch}，置信度 0.95（模型：Qwen3-30B-A3B-Instruct-2507） \\
+    保守改写建议 & 该引文报告的是其他场景中的实验，目标网络场景的效果仍需单独验证。 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \shot[0.88\textwidth]{fig/shots/scope_job.png}
+  \caption{历史归档任务 \code{job_138054045936} 回放界面（早期三栏版）：右上方为充分度 $S(t)$ 面板，右下方为 E02 摘要级原文摘录}\label{fig:scope-job}
+\end{figure}
+
+\paragraph{案例二：有据逐条核验与 $S=0.76$ 被 $R=0.30$ 硬门控拦截对照。}
+图~\ref{fig:pair} 左为 Self-RAG 与 CRAG 比较任务，共提取 13 条证据，历史核验 10/10 论断获支持、引文元数据有效率 100\%（报告正文早期含部分中英混排句，当前代码已加入保锚点英译中后处理 \code{_localize_narrative}）。图~\ref{fig:pair} 右为虚构“2029 年 IEEE 8G 量子香蕉协议吞吐量”任务：尽管检索命中 2 篇论文使综合分 $S=0.76$ 超过了 0.72 线，系统仍因相关性 $R=0.30 < 0.78$ 触发 \code{insufficient_relevance} 拒答。页面不编造吞吐量数字，同时列出已用检索词与 OpenAlex HTTP 429 诊断日志。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/positive.png}
+    \caption{正例作答（10/10 论断支持，100\% 元数据有效）}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \shot{fig/shots/abstain.png}
+    \caption{反例拒答（$S=0.76$ 仍被 $R=0.30<0.78$ 门控拦截）}
+  \end{subfigure}
+  \caption{免配置静态回放中的正例作答与相关性不足拒答对照}\label{fig:pair}
+\end{figure}
+
+\subsection{工程吞吐、并发与鲁棒性实测}
+
+图~\ref{fig:perf} 与表~\ref{tab:eng} 汇总了节点耗时对比、百页长文档、三路并发写库、故障注入与 24 题跨学科压力测试的完整实测结果。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[barstyle, width=\textwidth, height=5.3cm, bar width=8pt, ybar=2.5pt,
+        enlarge x limits=0.22, ymax=92,
+        ylabel={中位耗时 (s)}, xtick={0,1,2,3}, xticklabels={规划,检索,分析,核验},
+        nodes near coords,
+        every node near coord/.append style={font=\scriptsize, inner sep=1pt, yshift=1.5pt, /pgf/number format/.cd, fixed, precision=1},
+        point meta=y,
+        legend style={at={(0.5,-0.19)},anchor=north,legend columns=2}]
+        \addplot[draw=slate, fill=slate!38] coordinates {(0,8.52) (1,11.01) (2,73.27) (3,9.36)};
+        \addplot[draw=navy, fill=navy!85] coordinates {(0,2.49) (1,19.89) (2,22.90) (3,6.43)};
+        \legend{Run 3（27B）,Run 4（122B MoE）}
+      \end{axis}
+    \end{tikzpicture}
+    \caption{核心节点中位耗时对比}\label{fig:stage}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.49\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[width=\textwidth, height=5.3cm, ymajorgrids, grid style={bordergray!65},
+        axis line style={slate!70}, tick style={slate!70},
+        xlabel={采样序号（约 12 s 一次，共 279 次）}, ylabel={显存占用 (GiB)}, ymin=0, ymax=82,
+        tick label style={font=\small}, label style={font=\small},
+        legend style={font=\scriptsize, at={(0.03,0.16)}, anchor=south west, draw=none, fill=white, fill opacity=0.85, text opacity=1}]
+        \addplot[navy, thick] table[x expr=\coordindex, y expr=\thisrow{gpu1_mib}/1024] {fig/data/gpu.csv};
+        \addplot[teal, thick, dashed] table[x expr=\coordindex, y expr=\thisrow{gpu0_mib}/1024] {fig/data/gpu.csv};
+        \draw[-{Stealth[length=1.8mm]}, draw=amber!90!black, line width=0.75pt] (axis cs:218,48) -- (axis cs:273,26);
+        \node[font=\scriptsize\color{amber!90!black}, fill=white, inner sep=1pt, anchor=east] at (axis cs:218,49) {末段主模型退出};
+        \legend{GPU 1（TP 分片+裁判）,GPU 0（TP 分片+检索）}
+      \end{axis}
+    \end{tikzpicture}
+    \caption{双卡连续负载显存遥测轨迹}\label{fig:gpu}
+  \end{subfigure}
+  \caption{系统性能与资源实测：(a) 节点追踪中位耗时（Run 3 仅含实际完成节点）；(b) 279 次连续采样（Python API 进程常驻内存约 143.7 MiB）}\label{fig:perf}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{百页大文档、多路并发、故障注入与跨学科扩展测试实测汇总}\label{tab:eng}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    测试专项 & 执行条件 & 实测结果 \\
+    \midrule
+    大体积 PDF & 单份 125 页、7.22 MB 英文论文，切分 2,239 个父子切片 & 全文解析加向量入库 42.469 s；入库后 5 次混合检索耗时 0.989、0.652、0.645、0.652、0.635 s（P50 0.652 s，亚秒级命中） \\
+    三路并发写库 & 同一 \code{research_v2.db} 下同时运行 3 个完整深度调研任务（均调独立裁判） & 分别耗时 60.621、68.744、62.705 s 全部完成，节点追踪 \code{errors=[]}，零锁死、零串扰 \\
+    双卡连续负载 & 固定集与扩展集连跑期间采集 279 组遥测样本 & GPU 0 峰值 69,188 MiB，GPU 1 峰值 70,890 MiB，API 内存约 143.7 MiB；12 月 1 日 00:26:46 主模型异常退出，恢复后完成补跑 \\
+    故障注入回归 & 扫描件、Crossref 504、核验模型不可达 & 扫描件识别并提示 OCR；504 标为 \code{network_error}；裁判超时显式降级为 \code{unverified} 而不伪造通过 \\
+    响应式与续传 & 390、768、1024、1440 px 四档视口及断网测试 & 390 px 零横向溢出，1024 px 输入区 942 px；断网提示并凭 \code{Last-Event-ID} 续接；跨账号访问返回 404 \\
+    幻灯片与测试 & 三条记录生成 PPTX；后端单元测试、Ruff 与前端构建 & 生成六页含六组演讲备注的 PPTX 并无损转档六页 PDF；45 项后端测试（非公开演示配置下）、Ruff 与前端生产构建全部通过 \\
+    跨学科扩展集 & 24 题跨学科及混合实体对抗题集 & 原始运行 18 题产出报告，引文有效率 100\%、论断支持率 50\%、严格布尔拒答匹配 6/24（末段 3 题受主模型掉线影响，补跑 2/3 完成且年份窗口 0 越界） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{创新点与应用价值}
+
+\subsection{核心创新点与同类方案对比}
+
+相较于常见通用对话大模型、AI 联网搜索、海外文献 SaaS 与常规单轮本地知识库，本作品在机制层面形成了四项清晰差异（横向对比见表~\ref{tab:ext-cmp}，内部消融能力对照见表~\ref{tab:cap}）：
+
+\begin{enumerate}
+  \item \textbf{“独立裁判 + 确定性代码护栏”二阶场景边界核验}：不仅核验论文是否存在（直接兼容 \code{10.48550/arxiv.} 预印本 DOI 与 Crossref 回退），更由物理独立的核验模型比对“论断目标场景”与“原文实测场景”，再由确定性代码校验 \code{scope_quote} 逐字命中与网络代际一致，有效拦截“真实论文跨场景误引”。
+  \item \textbf{物理页码与字符偏移贯穿五种科研产出}：入库时记录物理页码、节名、节内偏移与文件版本哈希，这一组定位字段在深度调研报告（[E02] 跳页）、基于规则的复现清单、文献对比矩阵、带规则护栏的论文草稿自查以及六页组会 PPTX 的来源索引附录间连续传递，减少“复制进草稿后出处断裂”的问题。
+  \item \textbf{定量充分度路由与清晰拒答诊断}：以确定性公式 $S=0.35R+0.40C+0.25E$ 叠加实测标定的相关性硬门控 $\theta_R=0.78$ 驱动反思补搜与拒答，避免高权重全文 PDF 掩盖低相关性；拒答页把“无公开文献”与“上游接口限流（HTTP 429）”分开展示。
+  \item \textbf{零 Docker 单写者双库隔离与双轨自适应部署}：通过 Node 独占 \code{app.db} 与 Python WAL 独占 \code{research_v2.db}，免除容器与向量库运维；一套界面同时兼容普通学生无 GPU 轻薄本（\code{laptop}）与实验室离线多卡内网（\code{private}），并在免配置状态下支持零后端请求的历史回放。
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{与国内外常见科研辅助方案的客观机制对照}\label{tab:ext-cmp}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X}
+    \toprule
+    对比维度 & 通用对话模型 & AI 联网搜索 & 海外文献 SaaS & 研途 ResearchPilot 2.0（本作品） \\
+    \midrule
+    引文与场景核验 & 无外部核验，难以自动查证 & 以网页/摘要聚合为主，无独立审校 & 侧重字段抽取，缺少跨场景外推拦截 & 预印本/Crossref 元数据核验 + 独立模型与逐字原句场景审计 \\
+    PDF 溯源粒度 & 无定位 & 多停留在链接或摘要级 & 商业版支持摘录，双栏偏移有限 & 双栏阅读序重建 + 父子分块，保留物理页码与节内偏移 \\
+    证据不足处理 & 缺乏统一门控 & 易拼接弱相关材料 & 返回空表或泛化相关文献 & $S(t)$ 定量补搜 + $\theta_R=0.78$ 硬门控拒答，附上游接口诊断 \\
+    科研下游闭环 & 纯对话文本 & 搜索总结报告 & 文献表格导出为主 & 贯通对比矩阵、正则复现清单、投稿自查、国标排版与六页 PPTX \\
+    校园隐私与门槛 & 公网传输 & 公网传输 & 境外按月订阅，手稿需出境 & 零 Docker 双库隔离，一键切换笔记本 API 轨与实验室离线轨 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{本作品内部三档流程的能力对照}\label{tab:cap}
+  \begin{tabular}{lccc}
+    \toprule
+    核心能力 & B0（纯大模型） & B2（快速单轮） & 完整深度流程 \\
+    \midrule
+    检索外部文献 & 否 & 是 & 是 \\
+    全文 PDF 入库与物理页码定位 & 否 & 否（仅摘要级） & 是 \\
+    缺口驱动动态反思补搜 & 否 & 否 & 是 \\
+    元数据与跨场景双层核验 & 否 & 是 & 是 \\
+    相关性硬门控拒答与诊断 & 按输出关键词 & 是 & 是 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{面向高校科研的实际应用价值}
+
+在暂缺真人计时与量表实测的前提下，以下严格基于已上线功能说明对校园三类用户的实际价值与当前适用边界（表~\ref{tab:val}）。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{不同校园使用者的实际价值与当前适用边界}\label{tab:val}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}}
+    \toprule
+    使用者 & 对应功能 & 解决的实际问题 & 当前适用边界 \\
+    \midrule
+    本科生 & 免登录示例、两页教学 PDF、证据抽屉跳页、国标引文导出 & 降低英文前沿文献阅读与核查门槛，国标 GB/T 7714—2025 格式由 CSL 生成，培养“先核原文再引用”习惯 & 扫描版教材或老文献需先做外部 OCR \\
+    研究生 & 深度调研、对比矩阵、实验复现清单、投稿前自查、六页组会 PPTX & 选基线时并列核查多篇论文数据划分与指标，写作时拦截无出处数值，勾选本周摘录数分钟产出带备注组会初稿 & 复现清单基于正则匹配，非标准表述仍需通读实验章节 \\
+    课题组 & 私有离线模式、多账号隔离、项目研究记录归档 & 审校未公开初稿时强制阻断外网、材料留存实验室内网；成员文献、摘录与待查缺口按账号项目隔离沉淀 & 本地多模型并行部署需要多卡显存资源 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{原创实现与第三方组件边界}
+
+本作品的核心工程实现均为团队原创编写，包括整体架构集成、双 SQLite 单写者数据契约、LangGraph 八节点状态机与充分度路由、PyMuPDF 双栏解析与无重叠父子分片、DataCite/Crossref 分流及确定性代码护栏核验、基于规则的复现清单抽取、投稿前自查、离线评测工具 \code{app.eval.cli}，以及全套 React 工作台交互。底层组件遵循开源协议调用 FastAPI、LangGraph、PyMuPDF、SQLite FTS5、vLLM、Qwen3 系列开源权重、Citation.js（CSL 样式）、docx、JSZip 与 PptxGenJS。评测追踪与归因设计参考了通用的智能体离线回归测试方法，但文中全部实测数据均产自本项目独立运行归档，未混用任何外部项目指标。
+
+% =====================================================================
+\section{不足与后续计划}
+
+\subsection{当前客观不足}
+
+\begin{enumerate}
+  \item \textbf{严苛核验下的支持率与长尾耗时}：Run 4 的论断支持率为 73.91\%（低于项目自定的 90\% 发布门禁，其中 T01、T05 因公开全文覆盖不足均为 0\%），P95 耗时 224.0 s（T12 达 224.0 s）；每组配置仅执行单次全量运行，尚未开展多次重复试验以报告置信区间。
+  \item \textbf{拒答门限的跨学科泛化与服务守护}：门限 $\theta_R=0.78$ 在固定 16 题上标定，未留出独立验证集；\code{laptop} 模式的 0.30 备用门限尚未专项评测；24 题跨学科扩展集上严格布尔拒答仅 6/24 正确（部分跨领域题输出了背景综述并声明缺乏直接证据，与严格布尔拒答口径存在张力）；长时间双卡连跑末段出现过一次主模型进程退出，缺乏看门狗自动拉起。
+  \item \textbf{核验覆盖面与人工标注验证}：确定性硬规则目前重点覆盖网络代际（2G--6G）与数值单位校验，其余领域边界仍依赖独立裁判模型；尚未开展“同模型 vs 独立模型”单变量核验对照及人工双盲标注。
+  \item \textbf{PDF 版面解析深度}：当前解析器未自动剔除页眉页脚，扫描件需外部 OCR，复杂跨页三线表按文本流处理；实验复现清单正则引擎的召回率与精度尚待量化评测。
+  \item \textbf{真实校园用户实证样本}：对照试用方案与 SUS 量表已就绪，但受试者归档记录目前为 0 人，缺少跨专业同学真实使用反馈。
+\end{enumerate}
+
+\subsection{分阶段后续计划}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{分阶段技术迭代与校园实证计划}\label{tab:plan}
+  \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.2cm}}
+    \toprule
+    阶段 & 重点工作与可验证目标 & 对应不足 \\
+    \midrule
+    近期（1--2 月） & 逐条复核 Run 4 低支持率题（T01、T05）区分检索缺口与核验过严；补齐页眉页脚过滤与 vLLM 进程看门狗；同配置重复运行报告波动区间；优化多子问题并发检索将 P95 压至 120 s 内 & 1、2、4 \\
+    中期（3--6 月） & 招募 10--30 名跨专业本研同学执行已制定的 20 分钟对照试用方案，实测原页定位率、误引识别率、耗时与 SUS 评分；单独评测 \code{laptop} 模式拒答门限；扩充跨学科题集并划分独立验证集 & 2、5 \\
+    远期（6--12 月） & 建立核验人工标注基准并开展同模型 vs 独立模型单变量对照；接入轻量化 OCR 与表格视觉解析；量化评测复现清单召回精度并探索 Zotero / Overleaf 生态联动 & 3、4 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

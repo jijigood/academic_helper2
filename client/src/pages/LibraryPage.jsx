@@ -55,19 +55,31 @@ export default function LibraryPage() {
 
   const handleUploadPdf = async (e) => {
     const file = e.target.files?.[0];
-    if (!file || !activeProjectId) return;
+    if (!file) return;
     setUploading(true);
     setUploadMsg('');
     setError('');
     try {
-      const res = await v2Api.uploadProjectPaper(activeProjectId, file, {
+      let targetProjectId = activeProjectId;
+      let autoCreatedTitle = '';
+      if (!targetProjectId) {
+        const defaultName = newTitle.trim() || '我的文献库';
+        const proj = await v2Api.createProject(defaultName, '');
+        targetProjectId = proj.project_id;
+        autoCreatedTitle = proj.title;
+        setNewTitle('');
+        await refresh();
+        selectProject(targetProjectId);
+      }
+      const res = await v2Api.uploadProjectPaper(targetProjectId, file, {
         title: file.name.replace(/\.pdf$/i, ''),
       });
       setUploadMsg(
-        `入库成功：《${res.title}》 | 状态=${res.full_text_status} | 页数=${res.page_count} | 切片=${res.chunk_count}` +
+        (autoCreatedTitle ? `已自动新建项目「${autoCreatedTitle}」并入库：` : '入库成功：') +
+          `《${res.title}》 | 状态=${res.full_text_status} | 页数=${res.page_count} | 切片=${res.chunk_count}` +
           (res.quality_warning ? `（提示：${res.quality_warning}）` : '')
       );
-      setPapers((await v2Api.listProjectPapers(activeProjectId)).papers);
+      setPapers((await v2Api.listProjectPapers(targetProjectId)).papers);
     } catch (err) {
       setError(`上传解析失败：${err.message}`);
     } finally {
@@ -137,19 +149,19 @@ export default function LibraryPage() {
 
         <label
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer ${
-            activeProjectId
-              ? 'bg-blue-700 text-white hover:bg-blue-800'
-              : 'bg-slate-200 text-slate-400 pointer-events-none'
+            uploading
+              ? 'bg-blue-400 text-white pointer-events-none'
+              : 'bg-blue-700 text-white hover:bg-blue-800'
           }`}
         >
           {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-          {uploading ? '解析入库中…' : '上传 PDF 论文'}
+          {uploading ? '解析入库中…' : activeProjectId ? '上传 PDF 论文' : '新建项目并上传 PDF'}
           <input
             type="file"
             accept=".pdf,application/pdf"
             className="hidden"
             onChange={handleUploadPdf}
-            disabled={!activeProjectId || uploading}
+            disabled={uploading}
           />
         </label>
       </div>
@@ -231,7 +243,35 @@ export default function LibraryPage() {
         {papers.length > 0 && <div className="p-3 flex items-center gap-3"><button className="action" disabled={!picked.length} onClick={() => navigate('/?papers=' + encodeURIComponent(picked.join(',')))}>比较所选 {picked.length} 篇</button>
           <Link className="action" to="/v1-research">找论文</Link></div>}
         {papers.length === 0 ? (
-          <p className="p-6 text-sm text-slate-400 text-center">当前项目暂无已入库文献</p>
+          <div className="p-8 text-center space-y-3">
+            <p className="text-sm text-slate-600">
+              {activeProjectId ? '当前项目还没有论文。你可以直接上传本地 PDF，或去公开库找论文。' : '还没有建立文献项目。上传第一篇 PDF 时会自动创建项目空间，也可先去公开库找论文。'}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <label
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer ${
+                  uploading ? 'bg-blue-400 text-white pointer-events-none' : 'bg-blue-700 text-white hover:bg-blue-800'
+                }`}
+              >
+                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                {uploading ? '解析入库中…' : '上传第一篇 PDF'}
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  className="hidden"
+                  onChange={handleUploadPdf}
+                  disabled={uploading}
+                />
+              </label>
+              <Link
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                to="/v1-research"
+              >
+                <Search className="w-4 h-4" />
+                去找论文
+              </Link>
+            </div>
+          </div>
         ) : (
           <div className="overflow-x-auto"><table className="min-w-full text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-left text-slate-600">

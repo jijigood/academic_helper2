@@ -123,7 +123,7 @@ function Workspace() {
               <LogOut className="w-4 h-4" />
             </button>
           </div>
-          <button className="action mt-2" onClick={() => { setMenu(false); setGuideTab('intro'); }}>产品介绍与帮助</button>
+          <button className="action mt-2" onClick={() => { setMenu(false); setGuideTab('intro'); }}>使用帮助</button>
         </div>
       </aside>
 
@@ -138,8 +138,7 @@ function Workspace() {
             {projects.map(p => <option key={p.project_id} value={p.project_id}>{p.title}</option>)}
           </select></label>
           <div className="ml-auto flex items-center gap-1.5">
-            <button className="action" onClick={() => setGuideTab('tutorial')}>产品介绍与图文教程</button>
-            <button className="action" onClick={() => setTutorial(true)}>动手示例</button>
+            <button className="action" onClick={() => setGuideTab('intro')}>使用帮助</button>
           </div>
         </header>
         <main key={project} className="flex-1 min-w-0 overflow-y-auto bg-slate-50" id="workspace-main">

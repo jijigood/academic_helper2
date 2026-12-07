@@ -29,9 +29,9 @@ const CAPABILITIES = [
   },
   {
     icon: ShieldCheck,
-    title: '异构双层可信核验',
+    title: '异构双层论断核验',
     desc: 'Layer 1 核查 DOI / arXiv / Crossref 元数据；Layer 2 由独立裁判模型逐条核对论断的实验条件、基线、指标与适用场景边界。',
-    output: '输出：核验审计表（越界引文显式标示、无依据自动拒答）',
+    output: '输出：核验审计表（逐条提示哪些结论有依据、哪些需要回到原文复核）',
   },
   {
     icon: FileEdit,
@@ -104,7 +104,7 @@ const SCREENSHOT_LESSONS = [
       '若某个结论仅在 A 场景有实验却被外推到 B 场景，核验器会将其标为「部分支持」或「证据不足」，并保留修正前原句供你对照检查。',
       '切换到「文献矩阵」可自由勾选对比列、对缺失指标的单元格发起「所引论文内定向补搜」并导出 CSV 对比表。',
     ],
-    outcome: '所有未证实或跨场景外推都会被显式标出，不会用全绿标记误导研究者。',
+    outcome: '逐条提示哪些结论有原文依据、哪些需要回到原文复核。例如在历史案例中，一篇研究 Kubernetes 文档问答的论文曾被用来支持 6G 运维结论，重新核验后发现实验场景不符并标为证据不足。',
   },
   {
     step: '第五步 · 在智能文献库上传自有 PDF 并跨页精准定位',
@@ -389,14 +389,15 @@ export function GuideModal({ close, onStartTutorial, initialTab = 'intro' }) {
             </div>
 
             <div className="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2">
-              <h3 className="text-sm font-bold text-white">可信核验与本地双卡异构引擎保障</h3>
+              <h3 className="text-sm font-bold text-white">双层核验与双轨部署</h3>
               <ul className="text-xs text-slate-300 space-y-1.5 leading-relaxed">
                 <li>
-                  • <strong className="text-white">生成与核验模型解耦</strong>：由 GPU 1 上的
-                  <code className="text-sky-300 mx-1">Qwen3.5-27B</code>负责规划分析与综述撰写，再交由 GPU 0 上的独立异构裁判模型与 Layer 1 元数据核验器逐条检查，避免同源偏差。
+                  • <strong className="text-white">生成与核验模型解耦</strong>：实验室私有部署使用双卡并行的
+                  <code className="text-sky-300 mx-1">Qwen3.5-122B-A10B</code>负责规划分析与综述撰写，再交由独立端口上的
+                  <code className="text-sky-300 mx-1">Qwen3-30B-A3B</code>与 Layer 1 元数据核验器逐条检查；笔记本模式可接入任意 OpenAI 兼容 API。
                 </li>
                 <li>
-                  • <strong className="text-white">三大硬约束</strong>：① 非法编号（如 [E99]）永不静默删除，强制显式标为未核实引用；② 跨场景外推（如用文档问答结论外推到 6G 现网）自动降级或标示证据不足；③ 所有用户上传 PDF 与写作草稿严格按账号 + 项目物理隔离。
+                  • <strong className="text-white">三项核查机制</strong>：① 非法编号（如 [E99]）不静默删除，显式标为未核实引用；② 逐条核对目标场景与原文实验场景（例如识别出用 Kubernetes 文档问答实验去支撑 6G 运维结论的跨场景误引），对存疑论断提示回到原文复核；③ 所有用户上传 PDF 与写作草稿严格按账号 + 项目隔离保存。
                 </li>
               </ul>
             </div>
